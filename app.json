@@ -21,7 +21,11 @@
       "package": "com.example.menuhologram"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Menü Hologram",
+      "shortName": "Hologram",
+      "themeColor": "#03060f",
+      "backgroundColor": "#03060f"
     },
     "backgroundColor": "#03060f",
     "plugins": [
@@ -38,6 +42,9 @@
           "motionPermission": "Telefon eğildikçe hologramın dönmesi için hareket sensörü kullanılır."
         }
       ]
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/menu-hologram"
+    }
   }
 }

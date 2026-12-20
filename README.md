@@ -19,6 +19,13 @@ Restoran menüsünde bilmediğin bir yemeğin ne olduğunu, telefonda dönen bir
 - `src/services/wiki.ts`: Wikipedia / Commons araması
 - `src/services/ocr.ts`: menü fotoğrafından yemek adlarını çıkarma
 
+## Web sürümü (iPhone'da bilgisayarsız)
+
+`main` dalına her yüklemede GitHub Actions web sürümünü derleyip GitHub Pages'e koyar:
+https://kamiluslu4.github.io/menu-hologram/
+
+Safari'de açıp "Paylaş → Ana Ekrana Ekle" ile uygulama gibi kullanılabilir. Web sürümünde menüden otomatik yazı okuma yok; iPhone'un Canlı Metin özelliğiyle yemek adını kopyalayıp yapıştırabilirsin.
+
 ## Telefonda denemek
 
 Bilgisayarda Node.js kurulu olmalı.

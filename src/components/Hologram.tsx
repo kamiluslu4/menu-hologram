@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { DeviceMotion } from 'expo-sensors';
 
@@ -74,29 +74,58 @@ export default function Hologram({ imageUrl }: Props) {
   }, [loaded]);
 
   // Telefonun eğimi (jiroskop) -> paralaks
+  const [needsMotionTap, setNeedsMotionTap] = useState(false);
+  const motionStop = useRef<() => void>(undefined);
+  const smooth = useRef({ x: 0, y: 0 });
+  const feedTilt = (gamma: number, beta: number) => {
+    // gamma: sağa/sola, beta: öne/arkaya eğim (radyan)
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+    const s = smooth.current;
+    s.x = s.x * 0.8 + clamp(gamma / 0.6) * 0.2;
+    s.y = s.y * 0.8 + clamp((beta - 0.9) / 0.6) * 0.2;
+    tiltX.setValue(s.x);
+    tiltY.setValue(s.y);
+  };
+
+  const startWebMotion = () => {
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      feedTilt((e.gamma * Math.PI) / 180, (e.beta * Math.PI) / 180);
+    };
+    window.addEventListener('deviceorientation', onOrient);
+    motionStop.current = () => window.removeEventListener('deviceorientation', onOrient);
+  };
+
+  // iPhone Safari izni yalnızca bir dokunuşla istenebilir
+  const askWebMotion = async () => {
+    try {
+      const res = await (DeviceOrientationEvent as any).requestPermission();
+      if (res === 'granted') startWebMotion();
+    } catch {}
+    setNeedsMotionTap(false);
+  };
+
   useEffect(() => {
-    let sub: { remove(): void } | undefined;
     let cancelled = false;
-    DeviceMotion.isAvailableAsync()
-      .then((ok) => {
-        if (!ok || cancelled) return;
-        DeviceMotion.setUpdateInterval(33);
-        let bx = 0;
-        let by = 0;
-        sub = DeviceMotion.addListener(({ rotation }) => {
-          if (!rotation) return;
-          const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-          // yumuşatma
-          bx = bx * 0.8 + clamp(rotation.gamma / 0.6) * 0.2;
-          by = by * 0.8 + clamp((rotation.beta - 0.9) / 0.6) * 0.2;
-          tiltX.setValue(bx);
-          tiltY.setValue(by);
-        });
-      })
-      .catch(() => {});
+    if (Platform.OS === 'web') {
+      if (typeof window === 'undefined' || typeof DeviceOrientationEvent === 'undefined') return;
+      if (typeof (DeviceOrientationEvent as any).requestPermission === 'function') setNeedsMotionTap(true);
+      else startWebMotion();
+    } else {
+      DeviceMotion.isAvailableAsync()
+        .then((ok) => {
+          if (!ok || cancelled) return;
+          DeviceMotion.setUpdateInterval(33);
+          const sub = DeviceMotion.addListener(({ rotation }) => {
+            if (rotation) feedTilt(rotation.gamma, rotation.beta);
+          });
+          motionStop.current = () => sub.remove();
+        })
+        .catch(() => {});
+    }
     return () => {
       cancelled = true;
-      sub?.remove();
+      motionStop.current?.();
     };
   }, []);
 
@@ -183,6 +212,12 @@ export default function Hologram({ imageUrl }: Props) {
       {/* Projektör tabanı */}
       <View style={styles.baseGlow} />
       <View style={styles.base} />
+
+      {needsMotionTap && (
+        <Pressable style={styles.motionChip} onPress={askWebMotion}>
+          <Text style={styles.motionText}>Telefonu eğerek döndürmek için dokun</Text>
+        </Pressable>
+      )}
 
     </View>
   );
@@ -280,4 +315,15 @@ const styles = StyleSheet.create({
     borderColor: CYAN,
     backgroundColor: 'rgba(56,242,255,0.15)',
   },
+  motionChip: {
+    position: 'absolute',
+    top: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(56,242,255,0.5)',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: 'rgba(3,6,15,0.7)',
+  },
+  motionText: { color: CYAN, fontSize: 13 },
 });
