@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "menu-hologram",
+    "name": "Menü Hologram",
     "slug": "menu-hologram",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.menuhologram"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +17,27 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.example.menuhologram"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "backgroundColor": "#03060f",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Menüdeki yemek adlarını okumak için kamera kullanılır.",
+          "photosPermission": "Menü fotoğrafı seçmek için galeriye erişilir."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Telefon eğildikçe hologramın dönmesi için hareket sensörü kullanılır."
+        }
+      ]
+    ]
   }
 }
